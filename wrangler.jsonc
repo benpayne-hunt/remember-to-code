@@ -1,0 +1,10 @@
+{
+  // Static site served by Cloudflare Workers Assets. No Worker code needed.
+  "name": "remember-to-code",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // /links is a client-side route: serve index.html for any path that isn't a file
+    "not_found_handling": "single-page-application"
+  }
+}

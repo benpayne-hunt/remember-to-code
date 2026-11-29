@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+  <!-- Transparent background. Pixel-art programming mascot. -->
+  <g fill="#171717">
+    <!-- claws and arms -->
+    <path d="M2 9h2V7h2V5h4v2h2v3h-2v2H8v3H6v-2H4v-2H2z"/>
+    <path d="M30 9h-2V7h-2V5h-4v2h-2v3h2v2h2v3h2v-2h2v-2h2z"/>
+    <!-- body outline -->
+    <path d="M10 10h2V8h8v2h2v2h2v8h-2v3h-2v2H12v-2h-2v-3H8v-8h2z"/>
+    <!-- legs -->
+    <path d="M10 21h3v3h-1v3h-2v-2H8v-2h2zM19 21h3v2h2v2h-2v2h-2v-3h-1z"/>
+    <path d="M7 17h3v3H8v2H6v-3H5v-2h2zM22 17h3v2h2v2h-2v2h-2v-3h-1z"/>
+  </g>
+  <g fill="#f4511e">
+    <!-- claws -->
+    <path d="M3 9h2V7h2V6h2v2h2v2H9v2H7v3H5v-2H3z"/>
+    <path d="M29 9h-2V7h-2V6h-2v2h-2v2h2v2h2v3h2v-2h2z"/>
+    <!-- main shell -->
+    <path d="M11 11h2V9h6v2h2v2h2v6h-2v3h-2v2h-6v-2h-2v-3H9v-6h2z"/>
+    <!-- legs -->
+    <path d="M10 21h2v3h-1v2h-1v-2H9v-1h1zM20 21h2v2h1v1h-1v2h-1v-2h-1z"/>
+    <path d="M7 17h2v2H8v2H7v-2H6v-1h1zM23 17h2v1h1v1h-1v2h-1v-2h-1z"/>
+  </g>
+  <g fill="#ff8a35">
+    <path d="M4 9h2V7h3v2h1v1H8v2H6v2H5v-2H4z"/>
+    <path d="M28 9h-2V7h-3v2h-1v1h2v2h2v2h1v-2h1z"/>
+    <path d="M12 11h2V10h4v1h2v2h2v5h-2v3h-2v1h-4v-1h-2v-3h-2v-5h2z"/>
+  </g>
+  <!-- face -->
+  <g fill="#171717">
+    <rect x="12" y="15" width="2" height="3"/>
+    <rect x="18" y="15" width="2" height="3"/>
+    <path d="M14 20h1v1h2v-1h1v2h-1v1h-2v-1h-1z"/>
+  </g>
+  <g fill="#fff">
+    <rect x="12" y="15" width="1" height="1"/>
+    <rect x="18" y="15" width="1" height="1"/>
+  </g>
+  <g fill="#d83b1b">
+    <rect x="11" y="19" width="2" height="1"/>
+    <rect x="19" y="19" width="2" height="1"/>
+    <rect x="14" y="23" width="4" height="1"/>
+  </g>
+</svg>

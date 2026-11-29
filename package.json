@@ -1,0 +1,24 @@
+{
+  "name": "remember-to-code",
+  "version": "1.0.0",
+  "description": "[![Package Version](https://img.shields.io/hexpm/v/app)](https://hex.pm/packages/app) [![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://app.hexdocs.pm/)",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "gleam test",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": "true",
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "vite-gleam": "^1.7.1"
+  }
+}
