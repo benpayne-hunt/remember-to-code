@@ -260,7 +260,7 @@ fn init(_) -> #(Model, Effect(Msg)) {
 fn set_page_title(route: Route) -> Nil {
   case route {
     Home ->
-      ffi.set_title("remember to code · typing practice with affirmations")
+      ffi.set_title("remember to code · type code like you used to")
     Links -> ffi.set_title("links · remember to code")
     Stack -> ffi.set_title("stack · remember to code")
   }
