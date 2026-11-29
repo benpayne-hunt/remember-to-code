@@ -21,8 +21,18 @@ import modem
 
 const coffee_url = "https://buymeacoffee.com/benpaynehunt"
 
-/// Show the coffee card after this many completed snippets/affirmations.
-const coffee_after = 10
+/// The coffee card appears every this many completed snippets/affirmations in a visit,
+/// cycling through the messages below. Clicking through stops it for good.
+const coffee_every = 10
+
+const coffee_messages = [
+  "Enjoying the sensation of coding again? Why not buy me a coffee?",
+  "You've been here a long while. Why not buy me a coffee?",
+  "Still going? That's a lot of typing. A coffee would be lovely.",
+  "Your fingers remember how to code. Mine run on coffee.",
+  "No ads, no accounts. Just coffee, if you fancy it.",
+  "This is going well. Keep it up, and maybe buy me a coffee?",
+]
 
 const themes = ["dusk", "forest", "ocean", "paper"]
 
@@ -83,7 +93,8 @@ type Model {
     // overlays
     toast_text: String,
     toast_visible: Bool,
-    coffee_visible: Bool,
+    // index into coffee_messages when the card is showing
+    coffee: Option(Int),
   )
 }
 
@@ -99,6 +110,7 @@ type Msg {
   MusicToggled
   VolumeChanged(String)
   CoffeeClosed
+  CoffeeClicked
 }
 
 // ---- generating items ------------------------------------------------------------------------
@@ -191,7 +203,7 @@ fn route_from_uri(u: Uri) -> Route {
 fn init(_) -> #(Model, Effect(Msg)) {
   let theme = ffi.get_string("theme", "dusk")
   let volume = ffi.get_int("vol", 60)
-  let music_pref = ffi.get_bool("music", False)
+  let music_pref = ffi.get_bool("music", True)
   let route = case modem.initial_uri() {
     Ok(u) -> route_from_uri(u)
     Error(_) -> Home
@@ -207,7 +219,8 @@ fn init(_) -> #(Model, Effect(Msg)) {
       theme:,
       volume:,
       music_on: False,
-      // browsers block autoplay: if music was on last time, resume on the first keypress
+      // music is on by default (unless the visitor turned it off), but browsers block autoplay,
+      // so it starts on the first keypress
       music_armed: music_pref,
       kind_count: ffi.get_int("kind", 0),
       done: 0,
@@ -227,7 +240,7 @@ fn init(_) -> #(Model, Effect(Msg)) {
       hint_gone: False,
       toast_text: "",
       toast_visible: False,
-      coffee_visible: False,
+      coffee: None,
     )
     |> load
 
@@ -336,9 +349,13 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(Model(..model, volume:), effect.none())
     }
 
-    CoffeeClosed -> {
-      ffi.set_bool("coffee", True)
-      #(Model(..model, coffee_visible: False), focus_stage())
+    // dismissing just closes it; the next one arrives after another few items
+    CoffeeClosed -> #(Model(..model, coffee: None), focus_stage())
+
+    // someone who has clicked through is never asked again
+    CoffeeClicked -> {
+      ffi.set_bool("coffee_clicked", True)
+      #(Model(..model, coffee: None), focus_stage())
     }
   }
 }
@@ -418,6 +435,16 @@ fn update_stats(model: Model, t: Float) -> Model {
   )
 }
 
+/// Which coffee message (if any) should be showing after this item is done.
+fn next_coffee(model: Model) -> Option(Int) {
+  let on_a_milestone = model.done > 0 && model.done % coffee_every == 0
+  case on_a_milestone && !ffi.get_bool("coffee_clicked", False) {
+    True ->
+      Some({ model.done / coffee_every - 1 } % list.length(coffee_messages))
+    False -> model.coffee
+  }
+}
+
 fn finish(model: Model) -> #(Model, Effect(Msg)) {
   let model = Model(..model, done: model.done + 1)
   let is_aff = model.current.kind == Aff
@@ -440,14 +467,8 @@ fn finish(model: Model) -> #(Model, Effect(Msg)) {
     False -> #(model, effect.none())
   }
 
-  let show_coffee = model.done == coffee_after && !ffi.get_bool("coffee", False)
-
   #(
-    Model(
-      ..model,
-      fading: True,
-      coffee_visible: model.coffee_visible || show_coffee,
-    ),
+    Model(..model, fading: True, coffee: next_coffee(model)),
     effect.batch([
       toast_fx,
       after(
@@ -472,8 +493,8 @@ fn view(model: Model) -> Element(Msg) {
       Links -> links()
       Stack -> stack()
     },
-    case model.route, model.coffee_visible {
-      Home, True -> coffee_card()
+    case model.route, model.coffee {
+      Home, Some(index) -> coffee_card(index)
       _, _ -> element.none()
     },
     footer(model.route),
@@ -658,7 +679,14 @@ fn next_preview(queue: List(Item)) -> String {
   }
 }
 
-fn coffee_card() -> Element(Msg) {
+fn coffee_message(index: Int) -> String {
+  case list.drop(coffee_messages, index) {
+    [message, ..] -> message
+    [] -> "Why not buy me a coffee?"
+  }
+}
+
+fn coffee_card(index: Int) -> Element(Msg) {
   html.aside([attribute.class("coffee")], [
     html.button(
       [
@@ -669,9 +697,7 @@ fn coffee_card() -> Element(Msg) {
       [html.text("×")],
     ),
     html.p([], [
-      html.text(
-        "Enjoying the sensation of coding again? Why not buy me a coffee?",
-      ),
+      html.text(coffee_message(index)),
     ]),
     html.a(
       [
@@ -679,9 +705,9 @@ fn coffee_card() -> Element(Msg) {
         attribute.href(coffee_url),
         attribute.target("_blank"),
         attribute.rel("noopener"),
-        event.on_click(CoffeeClosed),
+        event.on_click(CoffeeClicked),
       ],
-      [html.text("☕ buy me a coffee")],
+      [html.text("☕️ buy me a coffee")],
     ),
   ])
 }
