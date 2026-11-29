@@ -36,6 +36,7 @@ const toast_messages = [
 type Route {
   Home
   Links
+  Stack
 }
 
 type Kind {
@@ -182,6 +183,7 @@ fn load(model: Model) -> Model {
 fn route_from_uri(u: Uri) -> Route {
   case uri.path_segments(u.path) {
     ["links"] -> Links
+    ["stack"] -> Stack
     _ -> Home
   }
 }
@@ -247,6 +249,7 @@ fn set_page_title(route: Route) -> Nil {
     Home ->
       ffi.set_title("remember to code · typing practice with affirmations")
     Links -> ffi.set_title("links · remember to code")
+    Stack -> ffi.set_title("stack · remember to code")
   }
 }
 
@@ -272,14 +275,14 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       set_page_title(route)
       #(Model(..model, route:), case route {
         Home -> focus_stage()
-        Links -> effect.none()
+        _ -> effect.none()
       })
     }
 
     KeyPressed(key) ->
       case model.route {
         Home -> handle_key(model, key)
-        Links -> #(model, effect.none())
+        _ -> #(model, effect.none())
       }
 
     Finish -> finish(model)
@@ -467,6 +470,7 @@ fn view(model: Model) -> Element(Msg) {
     case model.route {
       Home -> home(model)
       Links -> links()
+      Stack -> stack()
     },
     case model.route, model.coffee_visible {
       Home, True -> coffee_card()
@@ -540,7 +544,7 @@ fn header(model: Model) -> Element(Msg) {
           ]),
         ]),
       ])
-    Links -> html.header([], [brand(Links)])
+    _ -> html.header([], [brand(model.route)])
   }
 }
 
@@ -555,7 +559,7 @@ fn brand(route: Route) -> Element(Msg) {
   let inner = [html.text("remember to "), html.span([], [html.text("code")])]
   case route {
     Home -> html.div([attribute.class("brand")], inner)
-    Links ->
+    _ ->
       html.a(
         [
           attribute.class("brand"),
@@ -690,7 +694,7 @@ fn footer(route: Route) -> Element(Msg) {
           html.kbd([], [html.text("esc")]),
           html.text(" skip"),
         ])
-      Links ->
+      _ ->
         html.span([], [
           html.a([attribute.href("/")], [html.text("← back to typing")]),
         ])
@@ -701,7 +705,7 @@ fn footer(route: Route) -> Element(Msg) {
           html.kbd([], [html.text("enter")]),
           html.text(" new line (indent is free)"),
         ])
-      Links -> element.none()
+      _ -> element.none()
     },
     case route {
       Home ->
@@ -710,8 +714,17 @@ fn footer(route: Route) -> Element(Msg) {
           external("https://benpaynehunt.co.uk", [html.text("Ben")]),
           html.text(" · "),
           html.a([attribute.href("/links")], [html.text("links")]),
+          html.text(" · "),
+          html.a([attribute.href("/stack")], [html.text("stack")]),
         ])
-      Links -> element.none()
+      Links ->
+        html.span([attribute.class("credit")], [
+          html.a([attribute.href("/stack")], [html.text("how it's built")]),
+        ])
+      Stack ->
+        html.span([attribute.class("credit")], [
+          html.a([attribute.href("/links")], [html.text("links")]),
+        ])
     },
   ])
 }
@@ -745,12 +758,80 @@ fn link_card(
   )
 }
 
+fn copy(text: String) -> Element(Msg) {
+  html.p([attribute.class("copy")], [html.text(text)])
+}
+
+fn stack() -> Element(Msg) {
+  html.main([attribute.class("links")], [
+    html.h1([], [html.text("stack")]),
+    html.p([attribute.class("sub")], [
+      html.text("how remember to code is built. it's all open source."),
+    ]),
+    html.h2([], [html.text("source")]),
+    link_card(
+      "https://github.com/benpayne-hunt/remember-to-code",
+      "view the code on GitHub",
+      "benpayne-hunt/remember-to-code · public",
+      [attribute.class("accent-l")],
+    ),
+    html.h2([], [html.text("built with")]),
+    link_card(
+      "https://gleam.run",
+      "Gleam",
+      "a typed functional language. It compiles to JavaScript here, and all the app logic is written in it.",
+      [],
+    ),
+    link_card(
+      "https://hexdocs.pm/lustre/",
+      "Lustre",
+      "Gleam's web framework, in the Elm style: one model, one update function, one view.",
+      [],
+    ),
+    link_card(
+      "https://vite.dev",
+      "Vite",
+      "bundles the compiled Gleam into a few static files.",
+      [],
+    ),
+    link_card(
+      "https://developer.mozilla.org/docs/Web/API/Web_Audio_API",
+      "Web Audio API",
+      "the music is generated live in your browser: soft pads, sparse bells and a reverb. No audio files.",
+      [],
+    ),
+    link_card(
+      "https://developers.cloudflare.com/workers/static-assets/",
+      "Cloudflare Workers",
+      "serves the static site, with DNS and HTTPS on the domain.",
+      [],
+    ),
+    html.h2([], [html.text("how it works")]),
+    copy(
+      "The typing rules (auto-indent, backspace, accuracy, words per minute) are pure Gleam functions with unit tests. The page only draws what they return.",
+    ),
+    copy(
+      "An affirmation turns up every second to fifth item, picked at random. You can only move on once what you've typed matches exactly.",
+    ),
+    copy(
+      "There's no backend or account. Your theme, language, volume and kind-words count are saved in your own browser.",
+    ),
+  ])
+}
+
 fn links() -> Element(Msg) {
   html.main([attribute.class("links")], [
     html.h1([], [html.text("links")]),
     html.p([attribute.class("sub")], [
-      html.text("made by Ben Payne-Hunt. thanks for stopping by."),
+      html.text("thanks for stopping by."),
     ]),
+    html.h2([], [html.text("support")]),
+    link_card(
+      coffee_url,
+      "☕️ buy me a coffee",
+      "if this made coding feel good again",
+      [attribute.class("coffee-l")],
+    ),
     html.h2([], [html.text("find me")]),
     link_card("https://benpaynehunt.co.uk", "website", "benpaynehunt.co.uk", []),
     link_card(
@@ -775,15 +856,8 @@ fn links() -> Element(Msg) {
     link_card(
       "https://gist.github.com/dexhorthy/4cc96f01be5b1208519e75dad250a948",
       "The No AI Slop Manifesto",
-      "written by the speakers and attendees of AIE Code Summit 2026",
+      "Sign this - written by the speakers and attendees of AIE Code Summit 2026",
       [],
-    ),
-    html.h2([], [html.text("support")]),
-    link_card(
-      coffee_url,
-      "☕ buy me a coffee",
-      "if this made coding feel good again",
-      [attribute.class("coffee-l")],
     ),
   ])
 }

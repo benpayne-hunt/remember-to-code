@@ -19,7 +19,7 @@ body{
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
 
 header{display:flex;justify-content:space-between;align-items:center;padding:22px 32px;position:relative;z-index:1;min-height:87px}
-.brand{font-size:20px;letter-spacing:.04em;color:var(--dim);min-height:43px;display:flex;align-items:center;white-space:nowrap;flex-shrink:0} /* same height as the controls row, so the header does not change size between pages */
+.brand{font-size:20px;letter-spacing:.04em;color:var(--dim);line-height:43px;white-space:nowrap;flex-shrink:0} /* same height as the controls row, so the header does not change size between pages */
 .brand span{color:var(--accent)}
 .controls{display:flex;gap:10px;align-items:center}
 .ctl,select,button{
@@ -100,4 +100,6 @@ main.links{max-width:520px;width:100%;margin:0 auto;padding:12px 20px 40px;posit
 .links a.l{display:block;padding:14px 16px;margin-bottom:10px;background:var(--bg2);color:var(--fg);text-decoration:none;border:1px solid transparent;border-radius:10px;transition:border-color .2s,transform .2s}
 .links a.l:hover{border-color:var(--accent);transform:translateY(-1px)}
 .links a.l small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
-.links a.coffee-l{color:var(--accent)}
+.links a.coffee-l,.links a.accent-l{color:var(--accent)}
+
+.links p.copy{color:var(--fg);font-size:13px;line-height:1.7;margin:0 0 12px;opacity:.85}
